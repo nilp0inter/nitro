@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nitro"
+version = "0.1.0"
+description = "Sequential analysis iterators for Python"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "pytest-asyncio>=0.24", "mypy>=1.11"]
+examples = ["matplotlib>=3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nitro"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
