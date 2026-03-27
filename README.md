@@ -94,8 +94,6 @@ observing the same flip sequence. It produces an HTML report with classical
 Wald sequential-analysis plots.
 
 ```bash
-pip install -e ".[examples]"
-
 # Single run
 python examples/coin_fairness.py
 
@@ -106,6 +104,8 @@ python examples/coin_fairness.py --runs 50 --p-rigged 0.6 --alpha 0.05 --beta 0.
 The report includes an accuracy summary, a flip-count distribution chart,
 and collapsible per-run Wald plots showing the cumulative log-likelihood
 ratio path through the accept/reject corridor.
+
+See a live example at [nitro-coin-sprt.surge.sh](https://nitro-coin-sprt.surge.sh).
 
 Run `python examples/coin_fairness.py --help` for all options.
 

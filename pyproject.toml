@@ -12,7 +12,6 @@ license = "MIT"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "pytest-asyncio>=0.24", "mypy>=1.11"]
-examples = ["matplotlib>=3"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nitro"]
