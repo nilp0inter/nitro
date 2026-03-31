@@ -38,12 +38,15 @@ The library is protocol-based and generic over sample type `S` and result type `
 - `StoppingCriterion[S, R]` — Protocol requiring `observe(sample, *, index) -> R` and `reset()`. Any class implementing this works as a criterion.
 - `SyncSequentialIterator` / `AsyncSequentialIterator` — Iterator wrappers that drive the generate→observe loop. The async variant supports `concurrency` for parallel sample generation with ordered delivery via deque buffering.
 - `SPRT` — Sequential Probability Ratio Test implementation under `algorithms/sprt/`. Accumulates log-likelihood ratios against Wald boundaries. Created via the `sprt()` factory function.
+- `AnyOf` / `AllOf` — Composite criteria (`_composite.py`) that combine multiple keyed criteria. `AnyOf` stops when any child decides; `AllOf` waits for all. Built via `|` and `&` operators on criteria that have a `key=` parameter. Both accept a custom `resolve` callback to map child verdicts to a final verdict (default: ACCEPT if any child accepted). Results are `CompositeResult` with a flat `results` mapping from leaf key to per-step result.
+
+**Composability pattern:** Criteria that want to participate in `|`/`&` composition must inherit `_Combinable` (mixin in `_composite.py`) and expose a `key` property and `_get_keys() -> frozenset[str]`. Keys must be unique across all leaves. `SPRT` already inherits `_Combinable`.
 
 **Type conventions:** Uses `S_contra` (contravariant sample) and `R_co` (covariant result) TypeVars. All result dataclasses are `frozen=True, slots=True`.
 
 ## Testing
 
-pytest with hypothesis for property-based testing. pytest-asyncio with `asyncio_mode="auto"` (no manual marks needed). Test fixtures in `conftest.py` include `StopAfterN`, a trivial criterion for testing iterator behavior independently of real algorithms.
+pytest with hypothesis for property-based testing. pytest-asyncio with `asyncio_mode="auto"` (no manual marks needed). Test fixtures in `conftest.py` include `StopAfterN` (unkeyed) and `KeyedStopAfterN` (keyed, `_Combinable`) for testing iterator and composite behavior independently of real algorithms.
 
 ## Code Conventions
 

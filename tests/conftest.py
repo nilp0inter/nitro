@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from nitro._composite import _Combinable
 from nitro._types import IterationResult, Verdict
 
 
@@ -26,3 +27,30 @@ class StopAfterN:
     def reset(self) -> None:
         self._count = 0
         self._decided = False
+
+
+class KeyedStopAfterN(_Combinable):
+    """``StopAfterN`` with a *key* and ``_Combinable`` support for composite tests."""
+
+    def __init__(
+        self,
+        n: int,
+        *,
+        key: str,
+        verdict: Verdict = Verdict.ACCEPT,
+    ) -> None:
+        self._inner = StopAfterN(n, verdict=verdict)
+        self._key = key
+
+    @property
+    def key(self) -> str:
+        return self._key
+
+    def _get_keys(self) -> frozenset[str]:
+        return frozenset({self._key})
+
+    def observe(self, sample: object, *, index: int) -> IterationResult[object]:
+        return self._inner.observe(sample, index=index)
+
+    def reset(self) -> None:
+        self._inner.reset()

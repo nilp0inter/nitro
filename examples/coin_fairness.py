@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Test a fair and a rigged coin using two concurrent SPRTs (heads bias + tails bias).
 
-For each coin, two SPRT instances run in ``zip_longest``: one tests for a bias
-toward heads, the other for a bias toward tails.  Both run to completion so
-the full trajectory of each test is visible in the output plots.
+For each coin, two SPRT instances are combined with ``&`` so both run to
+completion on the same sample stream.  The full trajectory of each test is
+visible in the output plots.
 
 The experiment can be repeated N times (``--runs``) to observe variability.
 The HTML report embeds all results as JSON and renders charts client-side
@@ -20,9 +20,8 @@ import random
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import zip_longest
 
-from nitro import SPRTResult, SyncSequentialIterator, Verdict, sprt
+from nitro import CompositeResult, SPRTResult, SyncSequentialIterator, Verdict, sprt
 
 
 # ---------------------------------------------------------------------------
@@ -99,35 +98,6 @@ class RunResult:
     rigged: ExperimentResult
 
 
-class SharedCoin:
-    """A coin that flips once per step and serves the same result to multiple consumers."""
-
-    def __init__(self, rng: random.Random, p: float) -> None:
-        self._rng = rng
-        self._p = p
-        self._flips: list[int] = []
-
-    def generator(self) -> Callable[[], int]:
-        """Return a generate callable that replays shared flips or produces new ones."""
-        cursor = 0
-
-        def _generate() -> int:
-            nonlocal cursor
-            if cursor < len(self._flips):
-                value = self._flips[cursor]
-            else:
-                value = int(self._rng.random() < self._p)
-                self._flips.append(value)
-            cursor += 1
-            return value
-
-        return _generate
-
-    @property
-    def total_flips(self) -> int:
-        return len(self._flips)
-
-
 def run_experiment(
     *,
     p_coin: float,
@@ -139,43 +109,32 @@ def run_experiment(
     label: str,
 ) -> ExperimentResult:
     rng = random.Random(seed)
-    coin = SharedCoin(rng, p_coin)
 
-    criterion_heads = sprt(
-        llr=bernoulli_llr(0.5, p1),
-        alpha=alpha,
-        beta=beta,
-        max_samples=max_samples,
-    )
-    criterion_tails = sprt(
-        llr=bernoulli_llr(0.5, 1.0 - p1),
-        alpha=alpha,
-        beta=beta,
-        max_samples=max_samples,
+    strategy = (
+        sprt(key="heads", llr=bernoulli_llr(0.5, p1), alpha=alpha, beta=beta, max_samples=max_samples)
+        & sprt(key="tails", llr=bernoulli_llr(0.5, 1.0 - p1), alpha=alpha, beta=beta, max_samples=max_samples)
     )
 
-    heads_iter = SyncSequentialIterator(
-        generate=coin.generator(),
-        criterion=criterion_heads,
-    )
-    tails_iter = SyncSequentialIterator(
-        generate=coin.generator(),
-        criterion=criterion_tails,
+    it = SyncSequentialIterator(
+        generate=lambda: int(rng.random() < p_coin),
+        criterion=strategy,
     )
 
     heads_results: list[SPRTResult[int]] = []
     tails_results: list[SPRTResult[int]] = []
 
-    for r_heads, r_tails in zip_longest(heads_iter, tails_iter):
+    for result in it:
+        r_heads = result.results["heads"]
+        r_tails = result.results["tails"]
         if r_heads is not None:
-            heads_results.append(r_heads)
+            heads_results.append(r_heads)  # type: ignore[arg-type]
         if r_tails is not None:
-            tails_results.append(r_tails)
+            tails_results.append(r_tails)  # type: ignore[arg-type]
 
     return ExperimentResult(
         label=label,
         p_coin=p_coin,
-        total_flips=coin.total_flips,
+        total_flips=len(heads_results),
         heads_results=heads_results,
         tails_results=tails_results,
     )

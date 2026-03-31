@@ -3,13 +3,14 @@ from __future__ import annotations
 import math
 from typing import Callable, Generic, TypeVar
 
+from nitro._composite import _Combinable
 from nitro._types import Verdict
 from nitro.algorithms.sprt._result import SPRTResult
 
 S = TypeVar("S")
 
 
-class SPRT(Generic[S]):
+class SPRT(_Combinable, Generic[S]):
     """Sequential Probability Ratio Test.
 
     Parameters
@@ -32,6 +33,7 @@ class SPRT(Generic[S]):
         alpha: float = 0.05,
         beta: float = 0.10,
         max_samples: int | None = None,
+        key: str | None = None,
     ) -> None:
         if not (0.0 < alpha < 1.0):
             raise ValueError(f"alpha must be in (0, 1), got {alpha}")
@@ -44,6 +46,7 @@ class SPRT(Generic[S]):
         self._alpha = alpha
         self._beta = beta
         self._max_samples = max_samples
+        self._key = key
 
         # Wald boundaries
         self._lower: float = math.log(beta / (1.0 - alpha))
@@ -70,6 +73,15 @@ class SPRT(Generic[S]):
     @property
     def n_observed(self) -> int:
         return self._n
+
+    @property
+    def key(self) -> str | None:
+        return self._key
+
+    def _get_keys(self) -> frozenset[str]:
+        if self._key is None:
+            return frozenset()
+        return frozenset({self._key})
 
     # -- protocol methods ------------------------------------------------------
 
@@ -116,6 +128,7 @@ def sprt(
     alpha: float = 0.05,
     beta: float = 0.10,
     max_samples: int | None = None,
+    key: str | None = None,
 ) -> SPRT[S]:
     """Factory that returns a configured :class:`SPRT` criterion."""
-    return SPRT(llr=llr, alpha=alpha, beta=beta, max_samples=max_samples)
+    return SPRT(llr=llr, alpha=alpha, beta=beta, max_samples=max_samples, key=key)
