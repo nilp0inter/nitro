@@ -109,6 +109,54 @@ See a live example at [nitro-coin-sprt.surge.sh](https://nitro-coin-sprt.surge.s
 
 Run `python examples/coin_fairness.py --help` for all options.
 
+## Example: roulette fairness test
+
+The `examples/roulette_fairness.py` script tests a fair and a rigged European
+roulette using three SPRTs combined with `&` — one per color (red, black, green)
+— all observing the same spin sequence. The rigged roulette inflates the green
+probability (default 10% vs the fair 2.7%).
+
+```bash
+# Single run
+python examples/roulette_fairness.py
+
+# 250 independent runs with a subtle 6% green rigging
+python examples/roulette_fairness.py --runs 250 --alpha 0.005 --beta 0.05 --max-samples 10000 --p-green-rigged 0.06 --p1-green 0.05
+```
+
+The report includes an accuracy summary, a spin-count distribution chart,
+and collapsible per-run Wald plots showing the cumulative log-likelihood
+ratio path for each color through the accept/reject corridor.
+
+See a live example at [nitro-roulette-sprt.surge.sh](https://nitro-roulette-sprt.surge.sh).
+
+Run `python examples/roulette_fairness.py --help` for all options.
+
+## Example: dice fairness test
+
+The `examples/dice_fairness.py` script tests a fair and a rigged pair of dice
+(yellow and violet) using two SPRTs combined with `|` (AnyOf) — one per die.
+Each SPRT tests whether P(>=4) is higher than the fair 0.5. The `|` operator
+stops as soon as **any** die is flagged as loaded, without waiting for the other.
+
+For the rigged pair, one or both dice are randomly loaded (P(>=4) defaults to
+0.65). The test is correct only if the actually-loaded die is the one detected.
+
+```bash
+# Single run
+python examples/dice_fairness.py
+
+# 250 independent runs
+python examples/dice_fairness.py --runs 250
+```
+
+The report includes an accuracy summary, a roll-count distribution chart,
+and collapsible per-run Wald plots for each die.
+
+See a live example at [nitro-dice-sprt.surge.sh](https://nitro-dice-sprt.surge.sh).
+
+Run `python examples/dice_fairness.py --help` for all options.
+
 ## License
 
 MIT
