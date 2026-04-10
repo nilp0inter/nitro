@@ -490,6 +490,16 @@ DATA.runs.forEach(run => {
     const expDiv = document.createElement("div");
     expDiv.className = "experiment";
 
+    const okClass = exp.correct ? "ok" : "wrong";
+    const header = document.createElement("div");
+    header.innerHTML = `<div class="ground-truth">Ground truth: ${escapeHtml(exp.ground_truth)}</div>` +
+      `<div class="exp-summary">` +
+      `<span>Yellow: <b>${exp.yellow.verdict}</b> (${exp.yellow.n_observed})</span>` +
+      `<span>Violet: <b>${exp.violet.verdict}</b> (${exp.violet.n_observed})</span>` +
+      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
+      `</div>`;
+    expDiv.appendChild(header);
+
     const row = document.createElement("div");
     row.className = "plot-row";
     const yDiv = document.createElement("div");
@@ -499,14 +509,6 @@ DATA.runs.forEach(run => {
     row.appendChild(yDiv);
     row.appendChild(vDiv);
     expDiv.appendChild(row);
-
-    const okClass = exp.correct ? "ok" : "wrong";
-    expDiv.innerHTML += `<div class="ground-truth">Ground truth: ${escapeHtml(exp.ground_truth)}</div>` +
-      `<div class="exp-summary">` +
-      `<span>Yellow: <b>${exp.yellow.verdict}</b> (${exp.yellow.n_observed})</span>` +
-      `<span>Violet: <b>${exp.violet.verdict}</b> (${exp.violet.n_observed})</span>` +
-      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
-      `</div>`;
 
     body.appendChild(expDiv);
   });

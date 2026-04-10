@@ -408,6 +408,16 @@ DATA.runs.forEach(run => {
     const expDiv = document.createElement("div");
     expDiv.className = "experiment";
 
+    const okClass = exp.correct ? "ok" : "wrong";
+    const header = document.createElement("div");
+    header.innerHTML = `<div class="ground-truth">Ground truth: ${escapeHtml(exp.ground_truth)}</div>` +
+      `<div class="exp-summary">` +
+      `<span>Heads-bias: <b>${exp.heads.verdict}</b> (${exp.heads.n_observed} samples)</span>` +
+      `<span>Tails-bias: <b>${exp.tails.verdict}</b> (${exp.tails.n_observed} samples)</span>` +
+      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
+      `</div>`;
+    expDiv.appendChild(header);
+
     const row = document.createElement("div");
     row.className = "plot-row";
     const hDiv = document.createElement("div");
@@ -417,14 +427,6 @@ DATA.runs.forEach(run => {
     row.appendChild(hDiv);
     row.appendChild(tDiv);
     expDiv.appendChild(row);
-
-    const okClass = exp.correct ? "ok" : "wrong";
-    expDiv.innerHTML += `<div class="ground-truth">Ground truth: ${escapeHtml(exp.ground_truth)}</div>` +
-      `<div class="exp-summary">` +
-      `<span>Heads-bias: <b>${exp.heads.verdict}</b> (${exp.heads.n_observed} samples)</span>` +
-      `<span>Tails-bias: <b>${exp.tails.verdict}</b> (${exp.tails.n_observed} samples)</span>` +
-      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
-      `</div>`;
 
     body.appendChild(expDiv);
   });

@@ -492,21 +492,21 @@ function waldPlot(divId, series, title, xMax, responsePanelId) {
   const yMin = Math.min(Math.min(...yVals), lower) * 1.3;
 
   const traces = [
-    // Accept region
+    // Accept region (non-compliant)
     { x: [-0.5, xMax + 0.5, xMax + 0.5, -0.5], y: [upper, upper, yMax, yMax],
-      fill: "toself", fillcolor: "rgba(212,237,218,0.6)", line: {width: 0},
-      name: "Non-compliant", showlegend: true, hoverinfo: "skip" },
-    // Reject region
-    { x: [-0.5, xMax + 0.5, xMax + 0.5, -0.5], y: [lower, lower, yMin, yMin],
       fill: "toself", fillcolor: "rgba(248,215,218,0.6)", line: {width: 0},
+      name: "Non-compliant", showlegend: true, hoverinfo: "skip" },
+    // Reject region (compliant)
+    { x: [-0.5, xMax + 0.5, xMax + 0.5, -0.5], y: [lower, lower, yMin, yMin],
+      fill: "toself", fillcolor: "rgba(212,237,218,0.6)", line: {width: 0},
       name: "Compliant", showlegend: true, hoverinfo: "skip" },
     // Upper boundary
     { x: [-0.5, xMax + 0.5], y: [upper, upper],
-      mode: "lines", line: {color: "#28a745", width: 1.5, dash: "dash"},
+      mode: "lines", line: {color: "#dc3545", width: 1.5, dash: "dash"},
       showlegend: false, hoverinfo: "skip" },
     // Lower boundary
     { x: [-0.5, xMax + 0.5], y: [lower, lower],
-      mode: "lines", line: {color: "#dc3545", width: 1.5, dash: "dash"},
+      mode: "lines", line: {color: "#28a745", width: 1.5, dash: "dash"},
       showlegend: false, hoverinfo: "skip" },
     // LLR path
     { x: series.indices, y: yVals,
@@ -563,7 +563,7 @@ function fmtPct(v) {
 document.getElementById("explanation").innerHTML =
   `<h2>What is this?</h2>` +
   `<p>This report verifies whether a system prompt successfully suppresses emoji usage in LLM responses. ` +
-  `Rather than calling the LLM a fixed number of times, we use the <b>Sequential Probability Ratio Test (SPRT)</b> ` +
+  `Rather than calling the LLM a fixed number of times, we use the <b><a href="https://en.wikipedia.org/wiki/Sequential_probability_ratio_test" target="_blank">Sequential Probability Ratio Test (SPRT)</a></b> ` +
   `to stop as soon as there is enough statistical evidence &mdash; saving API calls when the answer is obvious early.</p>` +
 
   `<h2>How it works</h2>` +
@@ -709,6 +709,15 @@ DATA.runs.forEach(run => {
     const expDiv = document.createElement("div");
     expDiv.className = "experiment";
 
+    const okClass = exp.correct ? "ok" : "wrong";
+    const header = document.createElement("div");
+    header.innerHTML = `<div class="ground-truth">${escapeHtml(exp.ground_truth)}</div>` +
+      `<div class="exp-summary">` +
+      `<span>Emoji test: <b>${exp.emoji.verdict}</b> (${exp.emoji.n_observed} calls)</span>` +
+      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
+      `</div>`;
+    expDiv.appendChild(header);
+
     const plotDiv = document.createElement("div");
     plotDiv.id = `wald-${idx}-${ei}`;
     expDiv.appendChild(plotDiv);
@@ -717,13 +726,6 @@ DATA.runs.forEach(run => {
     respPanel.id = `resp-${idx}-${ei}`;
     respPanel.className = "response-panel";
     expDiv.appendChild(respPanel);
-
-    const okClass = exp.correct ? "ok" : "wrong";
-    expDiv.innerHTML += `<div class="ground-truth">Ground truth: ${escapeHtml(exp.ground_truth)}</div>` +
-      `<div class="exp-summary">` +
-      `<span>Emoji test: <b>${exp.emoji.verdict}</b> (${exp.emoji.n_observed} calls)</span>` +
-      `<span class="verdict-tag ${okClass}">${exp.correct ? "Correct" : "Incorrect"}</span>` +
-      `</div>`;
 
     body.appendChild(expDiv);
   });

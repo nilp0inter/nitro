@@ -183,6 +183,8 @@ environment variable. The report includes an accuracy summary, an API call
 distribution chart, and collapsible per-run Wald plots. Click any data point
 to see the actual LLM response.
 
+See a live example at [nitro-llm-emojis.surge.sh](https://nitro-llm-emojis.surge.sh).
+
 Run `python examples/llm_emoji.py --help` for all options.
 
 ## License
