@@ -157,6 +157,34 @@ See a live example at [nitro-dice-sprt.surge.sh](https://nitro-dice-sprt.surge.s
 
 Run `python examples/dice_fairness.py --help` for all options.
 
+## Example: LLM emoji compliance test
+
+The `examples/llm_emoji.py` script tests whether a system prompt successfully
+suppresses emoji usage in LLM responses. It uses SPRT to decide with as few
+API calls as possible whether the emoji rate matches a compliance threshold
+(default 5%) or the unrestricted baseline (default 70%).
+
+Two system prompts are tested as a sanity check: one unrestricted (expected
+non-compliant) and one with an explicit no-emoji rule (expected compliant).
+
+```bash
+# Single run
+python examples/llm_emoji.py
+
+# 10 runs with 4 in parallel
+python examples/llm_emoji.py --runs 10 --parallel 4
+
+# Custom thresholds
+python examples/llm_emoji.py --p0 0.05 --p1 0.70 --alpha 0.05 --beta 0.10
+```
+
+Requires the `google-genai` package and a `GOOGLE_API_KEY` or `GEMINI_API_KEY`
+environment variable. The report includes an accuracy summary, an API call
+distribution chart, and collapsible per-run Wald plots. Click any data point
+to see the actual LLM response.
+
+Run `python examples/llm_emoji.py --help` for all options.
+
 ## License
 
 MIT
